@@ -100,7 +100,7 @@
 
     <div class="tarjeta">
       <h2 class="font-extrabold mb-2">Premios</h2>
-      <ul id="mPremios" class="space-y-2 text-sm"></ul>
+      <ul id="mPremios" class="grid grid-cols-2 gap-3 text-sm"></ul>
     </div>
 
     <div class="tarjeta">
@@ -198,10 +198,19 @@ let premios = [], puntosActuales = 0;
 function pintarPremios() {
   $('mPremios').innerHTML = premios.length ? premios.map(p => {
     const falta = p.puntos - puntosActuales;
-    const img = (p.imagen && String(p.imagen).startsWith('data:image/')) ? `<img src="${p.imagen}" alt="" class="w-14 h-14 rounded-lg object-cover shrink-0">` : '';
-    return `<li class="flex items-center gap-3 bg-slate-50 rounded-xl px-3 py-2">${img}<span class="font-semibold flex-1">${esc(p.nombre)}</span>` +
-      `<span class="text-right text-xs shrink-0 ${falta <= 0 ? 'text-emerald-600 font-bold' : 'text-slate-500'}">${fmt(p.puntos)} pts<br>${falta <= 0 ? '¡Ya lo podés canjear!' : 'Te faltan ' + fmt(falta)}</span></li>`;
-  }).join('') : '<li class="text-slate-500">Pronto vas a ver los premios acá.</li>';
+    const pct = Math.max(0, Math.min(100, Math.round(puntosActuales / p.puntos * 100)));
+    const foto = (p.imagen && String(p.imagen).startsWith('data:image/'))
+      ? `<img src="${p.imagen}" alt="" class="w-full h-full object-contain">`
+      : '<span class="text-5xl">🎁</span>';
+    return `<li class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">` +
+      `<div class="aspect-square bg-slate-50 flex items-center justify-center p-2">${foto}</div>` +
+      `<div class="p-3 flex-1 flex flex-col gap-1">` +
+      `<p class="font-bold leading-snug">${esc(p.nombre)}</p>` +
+      `<p class="text-blue-700 font-extrabold text-lg leading-none">${fmt(p.puntos)} pts</p>` +
+      `<div class="h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1"><div class="h-full ${falta <= 0 ? 'bg-emerald-500' : 'bg-blue-500'}" style="width:${pct}%"></div></div>` +
+      `<p class="text-xs ${falta <= 0 ? 'text-emerald-600 font-bold' : 'text-slate-500'}">${falta <= 0 ? '¡Ya lo podés canjear!' : 'Te faltan ' + fmt(falta) + ' pts'}</p>` +
+      `</div></li>`;
+  }).join('') : '<li class="col-span-2 text-slate-500">Pronto vas a ver los premios acá.</li>';
 }
 
 function pintarCliente(c) {
