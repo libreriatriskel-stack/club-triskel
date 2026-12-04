@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club Triskel</title>
-text-blue-700 font-extrabold text-lg leading-none mt-auto"<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
 <link rel="icon" href="logo.jpg">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="estilos.css">
@@ -204,8 +205,8 @@ function pintarPremios() {
     return `<li class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">` +
       `<div class="aspect-square bg-slate-50 flex items-center justify-center p-2">${foto}</div>` +
       `<div class="p-3 flex-1 flex flex-col gap-1">` +
-      `<p class="font-bold leading-snug">${esc(p.nombre)}</p>` +
-      `<p class="text-blue-700 font-extrabold text-lg leading-none">${fmt(p.puntos)} pts</p>` +
+      `<p class="font-bold leading-snug line-clamp-2 min-h-[2.6rem]">${esc(p.nombre)}</p>` +
+      `<p class="text-blue-700 font-extrabold text-lg leading-none mt-auto">${fmt(p.puntos)} pts</p>` +
       `<div class="h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1"><div class="h-full ${falta <= 0 ? 'bg-emerald-500' : 'bg-blue-500'}" style="width:${pct}%"></div></div>` +
       `<p class="text-xs ${falta <= 0 ? 'text-emerald-600 font-bold' : 'text-slate-500'}">${falta <= 0 ? '¡Ya lo podés canjear!' : 'Te faltan ' + fmt(falta) + ' pts'}</p>` +
       `</div></li>`;
