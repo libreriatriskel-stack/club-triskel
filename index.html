@@ -80,6 +80,11 @@
 
   <!-- PANTALLA PRINCIPAL -->
   <section id="vMain" class="hidden space-y-4">
+    <div id="tipClave" class="hidden rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 p-4 text-sm flex gap-3 items-start">
+      <span class="text-2xl">🔑</span>
+      <p class="flex-1"><b>Un consejo:</b> cuando el celular te pregunte si querés <b>guardar la contraseña</b>, tocá "Guardar". Así la próxima vez entrás con un solo toque.</p>
+      <button type="button" id="tipCerrar" class="text-amber-700 font-bold text-lg leading-none" aria-label="Cerrar">✕</button>
+    </div>
     <div class="rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 text-white p-5 shadow-lg">
       <div class="flex justify-between items-start">
         <div>
@@ -238,6 +243,7 @@ $('fReg').onsubmit = async (e) => {
     limpiar();
     escucharCliente(cred.user);
     aviso('¡Listo! Ya tenés tu tarjeta.');
+    $('tipClave').classList.remove('hidden');
   } catch (err) {
     registrando = false;
     if (auth.currentUser) escucharCliente(auth.currentUser);
@@ -259,7 +265,8 @@ $('olvide').onclick = async () => {
   catch (err) { aviso(errorAuth(err), true); }
 };
 
-$('salir').onclick = () => auth.signOut();
+$('tipCerrar').onclick = () => $('tipClave').classList.add('hidden');
+$('salir').onclick = () => { $('tipClave').classList.add('hidden'); auth.signOut(); };
 $('pSalir').onclick = () => auth.signOut();
 </script>
 </body>
