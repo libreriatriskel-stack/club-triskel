@@ -57,6 +57,11 @@
         <input id="scan" class="campo text-xl font-mono" inputmode="numeric" autocomplete="off" placeholder="Número de tarjeta">
         <button id="buscar" class="btn btn-azul">Buscar</button>
       </div>
+      <div class="border-t pt-3">
+        <label class="etiqueta">¿No tiene el celular? Buscá por nombre o apellido</label>
+        <input id="bNombre" class="campo" autocomplete="off" placeholder="Ej: Cosme Fulanito">
+        <ul id="bResultados" class="mt-2 space-y-1 text-sm"></ul>
+      </div>
     </div>
 
     <div id="ficha" class="hidden tarjeta space-y-4">
@@ -226,6 +231,35 @@ async function buscar() {
     $('monto').focus();
   } catch (e) { aviso(errorAuth(e), true); }
 }
+// ----- Buscar cliente por nombre -----
+let listaClientes = [], listaCargadaEn = 0;
+const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+async function cargarClientes() {
+  if (Date.now() - listaCargadaEn < 120000 && listaClientes.length) return;
+  const s = await db.collection('clientes').get();
+  listaClientes = s.docs.map(d => ({ nombre: d.data().nombre, apellido: d.data().apellido, numero: d.data().numero, email: d.data().email, clave: sinTildes(d.data().nombre + ' ' + d.data().apellido) }));
+  listaCargadaEn = Date.now();
+}
+async function buscarNombre() {
+  const q = sinTildes($('bNombre').value).trim();
+  const ul = $('bResultados');
+  if (q.length < 2) { ul.innerHTML = ''; return; }
+  try { await cargarClientes(); } catch (e) { aviso(errorAuth(e), true); return; }
+  const palabras = q.split(/\s+/);
+  if (sinTildes($('bNombre').value).trim() !== q) return;
+  const r = listaClientes.filter(c => palabras.every(p => c.clave.includes(p))).slice(0, 8);
+  ul.innerHTML = r.length ? r.map(c =>
+    `<li><button type="button" data-cli="${esc(c.numero)}" class="w-full text-left bg-slate-50 hover:bg-slate-100 rounded-lg px-3 py-2"><b>${esc(c.nombre)} ${esc(c.apellido)}</b> <span class="text-xs text-slate-500">${esc(c.email || '')} · ${esc(numTarjeta(c.numero))}</span></button></li>`
+  ).join('') : '<li class="text-slate-500 px-1">No encontramos a nadie con ese nombre.</li>';
+}
+$('bNombre').addEventListener('input', buscarNombre);
+$('bResultados').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cli]'); if (!b) return;
+  $('scan').value = b.dataset.cli;
+  $('bNombre').value = ''; $('bResultados').innerHTML = '';
+  buscar();
+});
+
 $('scan').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); buscar(); } });
 $('buscar').onclick = buscar;
 
