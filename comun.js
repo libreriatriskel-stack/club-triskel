@@ -81,22 +81,3 @@ function aviso(texto, error) {
   clearTimeout(_toastTimer);
   _toastTimer = setTimeout(() => { t.className = 'hidden'; }, 4500);
 }
-
-// Ícono de la pestaña: recorta el isotipo redondo del logo (sin estirarlo).
-(function () {
-  const img = new Image();
-  img.onload = () => {
-    try {
-      const S = 64, c = document.createElement('canvas'); c.width = c.height = S;
-      const g = c.getContext('2d');
-      g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); g.closePath(); g.clip();
-      g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
-      const h = img.naturalHeight, w = img.naturalWidth;
-      g.drawImage(img, w - h, 0, h, h, 0, 0, S, S); // el círculo está pegado a la derecha
-      let l = document.querySelector('link[rel="icon"]');
-      if (!l) { l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); }
-      l.type = 'image/png'; l.href = c.toDataURL('image/png');
-    } catch (e) {}
-  };
-  img.src = 'logo.jpg';
-})();
